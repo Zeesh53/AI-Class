@@ -1,0 +1,51 @@
+name: Make video
+on:
+  workflow_dispatch:
+    inputs:
+      sample: {description: "Make the sample video (no API key needed)", type: boolean, default: false}
+  schedule:
+    - cron: "17 1 * * *"    # 6:47 AM IST, ready by about 8 AM
+    - cron: "17 13 * * *"   # 6:47 PM IST, ready by about 8 PM
+permissions: {contents: write, issues: read, pages: write, id-token: write}
+concurrency: {group: make-video}
+jobs:
+  make:
+    runs-on: ubuntu-latest
+    environment: {name: github-pages}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12"}
+      - uses: actions/cache@v4
+        with: {path: models, key: kokoro-v1}
+      - name: Install free tools
+        run: |
+          pip install -r requirements.txt
+          python -m playwright install --with-deps chromium
+          sudo apt-get install -y ffmpeg fonts-noto-color-emoji fonts-dejavu
+          mkdir -p models
+          base=https://github.com/thewh1teagle/kokoro-onnx/releases/download/model-files-v1.0
+          for f in kokoro-v1.0.onnx voices-v1.0.bin; do [ -f models/$f ] || curl -fL -o models/$f $base/$f; done
+      - name: Load earlier videos
+        run: |
+          mkdir -p site
+          if git fetch origin gh-pages; then git archive origin/gh-pages | tar -x -C site; fi
+      - name: Make the video
+        run: python app/main.py
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          GITHUB_TOKEN: ${{ github.token }}
+          SAMPLE: ${{ inputs.sample && '1' || '' }}
+      - name: Save videos and publish the app
+        run: |
+          cp web/* site/
+          cp -r site /tmp/state && cd /tmp/state && git init -q -b gh-pages && git add -A
+          git -c user.name=bot -c user.email=bot@users.noreply.github.com commit -qm publish
+          git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" gh-pages
+      - uses: actions/upload-pages-artifact@v3
+        with: {path: site}
+      - uses: actions/deploy-pages@v4
+      - name: Notify
+        run: python app/main.py notify
+        env:
+          PUSH_CONFIG: ${{ secrets.PUSH_CONFIG }}
