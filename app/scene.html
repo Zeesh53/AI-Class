@@ -1,0 +1,55 @@
+<!doctype html><meta charset="utf-8"><style>
+*{margin:0;padding:0;box-sizing:border-box}body{width:1080px;height:1920px;overflow:hidden;font-family:'Noto Sans','DejaVu Sans',sans-serif}
+svg{position:absolute;inset:0}
+.box{position:absolute;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center}
+#top{left:60px;top:70px;width:960px;height:110px;color:#1d1b3a;font-size:48px;font-weight:900}
+#board{left:110px;top:240px;width:860px;height:560px;color:#fff;gap:34px}
+#head{font-size:72px;font-weight:900;color:#ffe066;line-height:1.15}.ln{font-size:52px;font-weight:700;line-height:1.25}
+#capw{position:absolute;left:60px;width:900px;top:1205px;display:flex;justify-content:center}
+#cap{background:#111c;color:#fff;font-size:54px;font-weight:800;line-height:1.3;padding:18px 30px;border-radius:26px;text-align:center}
+#poster{position:absolute;inset:0;display:none;background:linear-gradient(160deg,#2b1a6f,#e0387a 70%,#ffb347);color:#fff}
+#ptag{position:absolute;top:150px;width:100%;text-align:center;font-size:52px;font-weight:900}
+#ptitle{position:absolute;top:300px;left:70px;width:940px;text-align:center;font-size:118px;font-weight:900;line-height:1.08;text-shadow:0 8px 0 #0006}
+</style>
+<svg viewBox="0 0 1080 1920">
+ <rect width="1080" height="1920" fill="#ffe9c7"/><rect y="1180" width="1080" height="740" fill="#c98b5a"/>
+ <rect x="70" y="210" width="940" height="630" rx="24" fill="#8a5a36"/><rect x="95" y="235" width="890" height="580" rx="10" fill="#1f5c4a"/>
+ <g id="teacher"></g><g id="s1"></g><g id="s2"></g>
+ <g fill="#7a4a2a"><rect x="40" y="1650" width="440" height="60" rx="18"/><rect x="600" y="1650" width="440" height="60" rx="18"/></g>
+</svg>
+<div class="box" id="top"></div><div class="box" id="board"><div id="head"></div><div id="lines" class="box" style="position:static;gap:26px"></div></div>
+<div id="capw"><div id="cap"></div></div>
+<div id="poster"><div id="ptag">🎓 AI KI CLASS</div><div id="ptitle"></div><svg viewBox="0 0 1080 1920"><g id="pt"></g></svg></div>
+<script>
+const $=id=>document.getElementById(id);
+function person(skin,hair,shirt,mouth,blink,glasses,hand){
+  const eye=x=>blink?`<rect x="${x-14}" y="-4" width="28" height="7" rx="3" fill="#222"/>`:`<circle cx="${x}" cy="0" r="14" fill="#222"/><circle cx="${x+5}" cy="-5" r="4" fill="#fff"/>`;
+  return `<path d="M-150 420 Q-150 150 0 150 Q150 150 150 420Z" fill="${shirt}"/><rect x="-32" y="90" width="64" height="80" fill="${skin}"/>
+  <circle r="125" fill="${skin}"/><path d="M-130 -10 Q-145 -160 10 -150 Q150 -150 132 -5 Q95 -85 10 -80 Q-80 -45 -130 -10Z" fill="${hair}"/>
+  ${eye(-45)}${eye(45)}${glasses?'<g fill="none" stroke="#333" stroke-width="7"><circle cx="-45" r="34"/><circle cx="45" r="34"/><path d="M-11 0H11"/></g>':''}
+  <ellipse cy="62" rx="${30+mouth*6}" ry="${5+mouth*30}" fill="#7c2035"/>
+  ${hand?`<path d="M105 230 Q230 170 215 20" stroke="${shirt}" stroke-width="56" stroke-linecap="round" fill="none"/><circle cx="215" cy="5" r="38" fill="${skin}"/>`:''}`;
+}
+let L;
+window.load=l=>{L=l};
+const blink=(t,o)=>((t+o)%3.7)<0.13;
+window.draw=(t,mouth)=>{
+  $('poster').style.display='none';
+  const s=L.scenes.find(x=>t<x.end)||L.scenes[L.scenes.length-1], p=t-s.start, st=s.who==='student';
+  const bob=Math.sin(t*2.4)*7;
+  $('teacher').innerHTML=person('#b97a50','#2a1a12','#4b3fbf',st?0:mouth,blink(t,0),true,!st&&(p%5)<2.6);
+  $('teacher').setAttribute('transform',`translate(540 ${1010+bob})`);
+  $('s1').innerHTML=person('#d59a6c','#3b2414','#ef5d60',st?mouth:0,blink(t,1.3),false,st);
+  $('s1').setAttribute('transform',`translate(250 ${1510-(st?40:0)}) scale(.8)`);
+  $('s2').innerHTML=person('#a8683f','#16100c','#1d9a8a',0,blink(t,2.2),false,false);
+  $('s2').setAttribute('transform',`translate(820 1510) scale(.8)`);
+  $('top').textContent='🎓 AI KI CLASS • '+L.date;
+  $('head').textContent=s.heading;
+  $('head').style.transform=`scale(${Math.min(1,.8+p*.8)})`;
+  const ls=$('lines');ls.replaceChildren(...s.lines.map((x,i)=>{const d=document.createElement('div');d.className='ln';d.textContent=x;d.style.opacity=Math.max(0,Math.min(1,(p-.5-i*1.1)*3));return d}));
+  const w=s.caption.split(' '),chunks=[];for(let i=0;i<w.length;i+=5)chunks.push(w.slice(i,i+5).join(' '));
+  $('cap').textContent=chunks[Math.min(chunks.length-1,Math.floor(p/s.speech*chunks.length))];
+};
+window.poster=()=>{$('poster').style.display='block';$('ptitle').textContent=L.poster;
+  $('pt').innerHTML=`<g transform="translate(540 1330) scale(1.9)">${person('#b97a50','#2a1a12','#4b3fbf',.8,false,true,true)}</g>`};
+</script>
