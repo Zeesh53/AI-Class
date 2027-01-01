@@ -16,14 +16,20 @@
    "lines": [
     "Opened: 31 Dec 2026",
     "Made by SpaceXSI"
-   ]
+   ],
+   "bg": "classroom",
+   "icon": "🚨",
+   "big": ""
   },
   {
    "who": "student",
    "say": "सर, ग्रोक होता क्या है?",
    "caption": "Sir, Grok hota kya hai?",
    "heading": "Grok = ?",
-   "lines": []
+   "lines": [],
+   "bg": "lab",
+   "icon": "🤔",
+   "big": ""
   },
   {
    "who": "teacher",
@@ -33,14 +39,20 @@
    "lines": [
     "Coding + engineering",
     "Office work"
-   ]
+   ],
+   "bg": "lab",
+   "icon": "🤖",
+   "big": ""
   },
   {
    "who": "student",
    "say": "सर, बीटा मतलब क्या होता है?",
    "caption": "Sir, beta matlab kya hota hai?",
    "heading": "Beta = ?",
-   "lines": []
+   "lines": [],
+   "bg": "classroom",
+   "icon": "🙋",
+   "big": ""
   },
   {
    "who": "teacher",
@@ -50,7 +62,10 @@
    "lines": [
     "Not for everyone yet",
     "Mistakes possible"
-   ]
+   ],
+   "bg": "lab",
+   "icon": "🧪",
+   "big": ""
   },
   {
    "who": "teacher",
@@ -60,14 +75,20 @@
    "lines": [
     "Ultra plan: $200/month",
     "Invited testers"
-   ]
+   ],
+   "bg": "city",
+   "icon": "🎟️",
+   "big": "$200"
   },
   {
    "who": "student",
    "say": "सर, इतना महंगा? हम तो स्टूडेंट हैं!",
    "caption": "Sir, itna mehenga? Hum toh students hain!",
    "heading": "Students ka kya? 😅",
-   "lines": []
+   "lines": [],
+   "bg": "city",
+   "icon": "💸",
+   "big": ""
   },
   {
    "who": "teacher",
@@ -77,7 +98,10 @@
    "lines": [
     "grok.com/grok-5-beta",
     "Access not guaranteed"
-   ]
+   ],
+   "bg": "city",
+   "icon": "📨",
+   "big": "FREE"
   },
   {
    "who": "teacher",
@@ -87,14 +111,20 @@
    "lines": [
     "Company's claim",
     "Test before you trust"
-   ]
+   ],
+   "bg": "space",
+   "icon": "⚡",
+   "big": "60%"
   },
   {
    "who": "student",
    "say": "और अंदर से इसमें नया क्या है?",
    "caption": "Aur andar se isme naya kya hai?",
    "heading": "Naya kya? 🔍",
-   "lines": []
+   "lines": [],
+   "bg": "space",
+   "icon": "🔍",
+   "big": ""
   },
   {
    "who": "teacher",
@@ -104,7 +134,10 @@
    "lines": [
     "1.8 trillion (claimed)",
     "Settings it learns"
-   ]
+   ],
+   "bg": "space",
+   "icon": "🎛️",
+   "big": "1.8T"
   },
   {
    "who": "teacher",
@@ -113,14 +146,20 @@
    "heading": "Quiz ⏱️",
    "lines": [
     "Haan ya Na?"
-   ]
+   ],
+   "bg": "stage",
+   "icon": "⏱️",
+   "big": "3-2-1"
   },
   {
    "who": "student",
    "say": "ना सर! पढ़ाई का तरीक़ा भी तो मायने रखता है।",
    "caption": "Na sir! Padhai ka tareeka bhi matter karta hai.",
    "heading": "Answer: NA ✅",
-   "lines": []
+   "lines": [],
+   "bg": "stage",
+   "icon": "✅",
+   "big": "NA"
   },
   {
    "who": "teacher",
@@ -129,14 +168,20 @@
    "heading": "Size is not all",
    "lines": [
     "Data + training matter"
-   ]
+   ],
+   "bg": "stage",
+   "icon": "📚",
+   "big": ""
   },
   {
    "who": "student",
    "say": "तो सबके लिए कब खुलेगा?",
    "caption": "Toh sabke liye kab khulega?",
    "heading": "Kab? 📅",
-   "lines": []
+   "lines": [],
+   "bg": "city",
+   "icon": "📅",
+   "big": "?"
   },
   {
    "who": "teacher",
@@ -146,7 +191,10 @@
    "lines": [
     "No public date",
     "Keep data private"
-   ]
+   ],
+   "bg": "classroom",
+   "icon": "🔒",
+   "big": ""
   },
   {
    "who": "teacher",
@@ -156,7 +204,10 @@
    "lines": [
     "Beta, limited access",
     "Verify claims"
-   ]
+   ],
+   "bg": "stage",
+   "icon": "🔁",
+   "big": ""
   },
   {
    "who": "teacher",
@@ -166,7 +217,11 @@
    "lines": [
     "Comment: AI se kya karwaoge?",
     "Subscribe for next class"
-   ]
+   ],
+   "bg": "classroom",
+   "icon": "📝",
+   "big": ""
   }
- ]
+ ],
+ "pinned_comment": "Aap AI se sabse pehle kya karwana chahoge? Neeche likho 👇"
 }

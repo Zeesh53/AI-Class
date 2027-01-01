@@ -25,4 +25,15 @@ try:
 except AssertionError:
     pass
 assert main.pick_style([]) in main.STYLES
+from datetime import datetime, timedelta
+start = datetime(2027, 1, 4, 7, tzinfo=main.IST)
+for d in range(4):
+    day = start + timedelta(days=d)
+    assert {main.length_for(day), main.length_for(day.replace(hour=19))} == {"short", "long"}
+assert main.length_for(start) != main.length_for(start + timedelta(days=1))
+sunday = datetime(2027, 1, 10, 19, tzinfo=main.IST)
+week = [{"id": f"2027010{d}-0700", "title": "t", "script": ["s"], "sources": ["https://a.com/1"]} for d in range(5, 9)]
+assert len(main.weekly_items(week, sunday)) == 4
+assert not main.weekly_items(week, sunday - timedelta(days=1))
+assert not main.weekly_items([{**week[0], "id": "20270110-1800", "kind": "weekly"}] + week, sunday)
 print("PASS pipeline")

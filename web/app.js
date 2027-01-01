@@ -20,7 +20,9 @@ function card(v){
   };
   const text=`${v.title}\n\n${v.description}\n\nSources:\n${v.sources.join('\n')}`;
   const vote=(w,label)=>repo?el('a',{className:'b',textContent:label,target:'_blank',href:`https://github.com/${repo}/issues/new?title=${encodeURIComponent(`feedback ${v.id} ${w}`)}&body=ok`}):'';
-  return el('article',{},el('h3',{textContent:v.title}),
+  const pin=el('textarea',{value:v.pinned||''});
+  const kind=v.kind==='weekly'?'📅 Weekly video (wide)':v.kind==='short'?'⚡ 60-second Short':'🎬 2-minute Short';
+  return el('article',{},el('small',{textContent:kind+(v.seconds?` • ${v.seconds}s`:'')}),el('h3',{textContent:v.title}),
     el('video',{src:file,poster:`videos/${v.id}.jpg`,controls:true,playsInline:true,preload:'none'}),
     el('details',{},el('summary',{textContent:'Script and sources (check before uploading)'}),
       el('ul',{},...v.script.map(s=>el('li',{textContent:s}))),
@@ -28,6 +30,8 @@ function card(v){
     el('label',{},ok,' I watched it and checked the facts'),el('br'),save,
     el('a',{className:'b',textContent:'🖼 Poster',href:`videos/${v.id}.jpg`,download:`poster-${v.id}.jpg`}),
     el('button',{textContent:'📋 Copy title and description',onclick:()=>navigator.clipboard.writeText(text)}),
+    el('details',{},el('summary',{textContent:'💬 Pinned comment (add your own opinion)'}),pin,
+      el('button',{textContent:'Copy comment',onclick:()=>navigator.clipboard.writeText(pin.value)})),
     el('p',{},vote('good','👍 Good style'),vote('bad','👎 Improve')));
 }
 fetch('videos.json',{cache:'no-store'}).then(r=>r.json()).then(v=>list.replaceChildren(...v.map(card)))

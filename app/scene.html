@@ -1,26 +1,31 @@
 <!doctype html><meta charset="utf-8"><style>
 *{margin:0;padding:0;box-sizing:border-box}body{width:1080px;height:1920px;overflow:hidden;font-family:'Noto Sans','DejaVu Sans',sans-serif}
-svg{position:absolute;inset:0}
 .box{position:absolute;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center}
-#top{left:60px;top:70px;width:960px;height:110px;color:#1d1b3a;font-size:48px;font-weight:900}
-#board{left:110px;top:240px;width:860px;height:560px;color:#fff;gap:34px}
-#head{font-size:72px;font-weight:900;color:#ffe066;line-height:1.15}.ln{font-size:52px;font-weight:700;line-height:1.25}
+#stage{position:absolute;inset:0;transform-origin:50% 40%}#stage svg{position:absolute;inset:0}
+#top{left:60px;top:70px;width:960px;height:110px;font-size:48px;font-weight:900}
+#board{left:110px;top:240px;width:860px;height:560px;color:#fff;gap:26px;overflow:hidden}
+#head{font-size:68px;font-weight:900;color:#ffe066;line-height:1.15;padding:0 20px}.ln{font-size:50px;font-weight:700;line-height:1.25;padding:0 20px}
+#big{font-size:150px;font-weight:900;line-height:1.05}
+#icon{position:absolute;left:90px;top:900px;font-size:190px;line-height:1}
 #capw{position:absolute;left:60px;width:900px;top:1205px;display:flex;justify-content:center}
 #cap{background:#111c;color:#fff;font-size:54px;font-weight:800;line-height:1.3;padding:18px 30px;border-radius:26px;text-align:center}
+#bar{position:absolute;left:0;top:0;height:14px;background:#e0387a}
 #poster{position:absolute;inset:0;display:none;background:linear-gradient(160deg,#2b1a6f,#e0387a 70%,#ffb347);color:#fff}
 #ptag{position:absolute;top:150px;width:100%;text-align:center;font-size:52px;font-weight:900}
-#ptitle{position:absolute;top:300px;left:70px;width:940px;text-align:center;font-size:118px;font-weight:900;line-height:1.08;text-shadow:0 8px 0 #0006}
+#ptitle{position:absolute;top:330px;left:70px;width:940px;text-align:center;font-size:118px;font-weight:900;line-height:1.08;text-shadow:0 8px 0 #0006}
+#picon{position:absolute;left:70px;top:900px;font-size:230px}
+#poster svg{position:absolute;inset:0}
+body.wide{width:1920px;height:1080px}
+.wide #top{left:80px;top:20px;width:1150px;height:90px}
+.wide #board{left:105px;top:145px;width:1100px;height:620px}
+.wide #icon{left:1680px;top:130px}
+.wide #capw{left:80px;width:1150px;top:860px}.wide #cap{font-size:46px}
+.wide #ptag{top:60px}.wide #ptitle{top:260px;left:60px;width:1150px;font-size:110px}.wide #picon{left:520px;top:740px}
 </style>
-<svg viewBox="0 0 1080 1920">
- <rect width="1080" height="1920" fill="#ffe9c7"/><rect y="1180" width="1080" height="740" fill="#c98b5a"/>
- <rect x="70" y="210" width="940" height="630" rx="24" fill="#8a5a36"/><rect x="95" y="235" width="890" height="580" rx="10" fill="#1f5c4a"/>
- <g id="teacher"></g><g id="s1"></g><g id="s2"></g>
- <g fill="#7a4a2a"><rect x="40" y="1650" width="440" height="60" rx="18"/><rect x="600" y="1650" width="440" height="60" rx="18"/></g>
-</svg>
-<div class="box" id="top"></div><div class="box" id="board"><div id="head"></div><div id="lines" class="box" style="position:static;gap:26px"></div></div>
-<div id="bar" style="position:absolute;left:0;top:0;height:14px;background:#e0387a"></div>
-<div id="capw"><div id="cap"></div></div>
-<div id="poster"><div id="ptag">⚡ FutureByte<div style="font-size:32px;font-weight:600;margin-top:10px">small updates about the big picture of technology</div></div><div id="ptitle"></div><svg viewBox="0 0 1080 1920"><g id="pt"></g></svg></div>
+<div id="stage"><svg id="art"><g id="back"></g><g id="teacher"></g><g id="s1"></g><g id="s2"></g><g id="desks"></g></svg>
+<div class="box" id="board"><div id="head"></div><div id="big"></div><div id="lines" class="box" style="position:static;gap:22px"></div></div><div id="icon"></div></div>
+<div class="box" id="top"></div><div id="bar"></div><div id="capw"><div id="cap"></div></div>
+<div id="poster"><div id="ptag">⚡ FutureByte<div style="font-size:32px;font-weight:600;margin-top:10px">small updates about the big picture of technology</div></div><div id="ptitle"></div><div id="picon"></div><svg id="part"><g id="pt"></g></svg></div>
 <script>
 const $=id=>document.getElementById(id);
 function person(skin,hair,shirt,mouth,blink,glasses,hand){
@@ -31,32 +36,50 @@ function person(skin,hair,shirt,mouth,blink,glasses,hand){
   <ellipse cy="62" rx="${30+mouth*6}" ry="${5+mouth*30}" fill="#7c2035"/>
   ${hand?`<path d="M105 230 Q230 170 215 20" stroke="${shirt}" stroke-width="56" stroke-linecap="round" fill="none"/><circle cx="215" cy="5" r="38" fill="${skin}"/>`:''}`;
 }
-// The woman teacher has long hair behind the head, a teal-pink look and no glasses.
+// The woman teacher has long hair behind the head, a pink top and no glasses.
 function teacher(woman,mouth,blink,hand){
   return woman?'<path d="M-150 210 Q-185 -175 0 -165 Q185 -175 150 210Z" fill="#1c100b"/>'+person('#c68a5e','#1c100b','#c2246b',mouth,blink,false,hand)
     :person('#b97a50','#2a1a12','#4b3fbf',mouth,blink,true,hand);
 }
-let L;
-window.load=l=>{L=l};
+// wall, floor, board frame, board, header text
+const THEMES={classroom:['#ffe9c7','#c98b5a','#8a5a36','#1f5c4a','#1d1b3a'],city:['#243b6b','#3d3d52','#151d33','#27335c','#fff'],
+  lab:['#d8f3f1','#7fa9b5','#44606b','#143a47','#10303a'],space:['#0d0b2b','#39305e','#6c5ce7','#1b1548','#fff'],stage:['#5b1747','#2a0d24','#ffb347','#3a0f30','#fff']};
+function decor(name,t,W,floor){
+  const dots=(n,f)=>Array.from({length:n},(_,i)=>f((i*397)%W,(i*211)%floor,i)).join('');
+  if(name==='space')return dots(60,(x,y,i)=>`<circle cx="${x}" cy="${y}" r="${2+i%3}" fill="#fff" opacity="${.4+.6*Math.abs(Math.sin(t+i))}"/>`);
+  if(name==='city')return Array.from({length:12},(_,i)=>{const w=W/12,h=220+(i*137)%420,x=i*w;return `<rect x="${x}" y="${floor-h}" width="${w-10}" height="${h}" fill="#101a38"/>`+[0,1,2,3].map(k=>`<rect x="${x+15+(k%2)*35}" y="${floor-h+30+k*45}" width="18" height="22" fill="#ffd95e"/>`).join('')}).join('');
+  if(name==='lab')return dots(18,(x,y,i)=>`<circle cx="${x}" cy="${floor-((t*40+i*90)%floor)}" r="${10+i%4*6}" fill="none" stroke="#5cc8c0" stroke-width="4"/>`);
+  if(name==='stage')return [0.15,0.5,0.85].map((f,i)=>`<polygon points="${W*f},0 ${W*f-200+Math.sin(t+i)*90},${floor} ${W*f+200+Math.sin(t+i)*90},${floor}" fill="#fff" opacity=".09"/>`).join('');
+  return '';
+}
+let L,wide=false;
+window.load=(l,w)=>{L=l;wide=!!w;document.body.className=wide?'wide':'';
+  for(const id of ['art','part'])$(id).setAttribute('viewBox',wide?'0 0 1920 1080':'0 0 1080 1920')};
 const blink=(t,o)=>((t+o)%3.7)<0.13;
 window.draw=(t,mouth)=>{
   $('poster').style.display='none';
   const s=L.scenes.find(x=>t<x.end)||L.scenes[L.scenes.length-1], p=t-s.start, st=s.who==='student';
+  const th=THEMES[s.bg]||THEMES.classroom, W=wide?1920:1080, H=wide?1080:1920, floor=wide?760:1180, pop=Math.min(1,p*4);
+  const B=wide?[70,115,1170,680]:[70,210,940,630];
+  $('back').innerHTML=`<rect width="${W}" height="${H}" fill="${th[0]}"/>${decor(s.bg,t,W,floor)}<rect y="${floor}" width="${W}" height="${H-floor}" fill="${th[1]}"/>
+   <rect x="${B[0]}" y="${B[1]}" width="${B[2]}" height="${B[3]}" rx="24" fill="${th[2]}"/><rect x="${B[0]+25}" y="${B[1]+25}" width="${B[2]-50}" height="${B[3]-50}" rx="10" fill="${th[3]}"/>`;
+  $('stage').style.transform=`scale(${1+.035*Math.min(1,p/6)})`;
   const bob=Math.sin(t*2.4)*7, woman=L.teacher==='woman';
-  $('teacher').innerHTML=teacher(woman,st?0:mouth,blink(t,0),!st&&(p%5)<2.6);
-  $('teacher').setAttribute('transform',`translate(540 ${1010+bob})`);
-  $('s1').innerHTML=person('#d59a6c','#3b2414','#ef5d60',st?mouth:0,blink(t,1.3),false,st);
-  $('s1').setAttribute('transform',`translate(250 ${1510-(st?40:0)}) scale(.8)`);
-  $('s2').innerHTML=person('#a8683f','#16100c','#1d9a8a',0,blink(t,2.2),false,false);
-  $('s2').setAttribute('transform',`translate(820 1510) scale(.8)`);
-  $('top').textContent='⚡ FutureByte • '+L.date;
+  const put=(id,x,y,k,svg)=>{$(id).innerHTML=svg;$(id).setAttribute('transform',`translate(${x} ${y}) scale(${k})`)};
+  put('teacher',wide?1520:540,(wide?520:1010)+bob,1,teacher(woman,st?0:mouth,blink(t,0),!st&&(p%5)<2.6));
+  put('s1',wide?1350:250,(wide?920:1510)-(st?40:0),wide?.6:.8,person('#d59a6c','#3b2414','#ef5d60',st?mouth:0,blink(t,1.3),false,st));
+  put('s2',wide?1720:820,wide?920:1510,wide?.6:.8,person('#a8683f','#16100c','#1d9a8a',0,blink(t,2.2),false,false));
+  const desks=wide?[[1230,1000,300],[1600,1000,280]]:[[40,1650,440],[600,1650,440]];
+  $('desks').innerHTML=desks.map(d=>`<rect x="${d[0]}" y="${d[1]}" width="${d[2]}" height="60" rx="18" fill="#7a4a2a"/>`).join('');
+  $('top').textContent='⚡ FutureByte • '+L.date;$('top').style.color=th[4];
   $('bar').style.width=(100*t/L.scenes[L.scenes.length-1].end)+'%';
-  $('head').textContent=s.heading;
-  $('head').style.transform=`scale(${Math.min(1,.8+p*.8)})`;
-  const ls=$('lines');ls.replaceChildren(...s.lines.map((x,i)=>{const d=document.createElement('div');d.className='ln';d.textContent=x;d.style.opacity=Math.max(0,Math.min(1,(p-.5-i*1.1)*3));return d}));
+  $('head').textContent=s.heading;$('head').style.transform=`scale(${.7+.3*pop})`;
+  $('big').textContent=s.big||'';$('big').style.display=s.big?'':'none';$('big').style.transform=`scale(${Math.min(1,.4+p*1.5)})`;
+  $('icon').textContent=s.icon||'';$('icon').style.transform=`translateY(${Math.sin(t*3)*18}px) scale(${pop}) rotate(${Math.sin(t*2)*6}deg)`;
+  $('lines').replaceChildren(...s.lines.map((x,i)=>{const d=document.createElement('div');d.className='ln';d.textContent=x;d.style.opacity=Math.max(0,Math.min(1,(p-.5-i*1.1)*3));return d}));
   const w=s.caption.split(' '),chunks=[];for(let i=0;i<w.length;i+=5)chunks.push(w.slice(i,i+5).join(' '));
   $('cap').textContent=chunks[Math.min(chunks.length-1,Math.floor(p/s.speech*chunks.length))];
 };
-window.poster=()=>{$('poster').style.display='block';$('ptitle').textContent=L.poster;
-  $('pt').innerHTML=`<g transform="translate(540 1330) scale(1.9)">${teacher(L.teacher==='woman',.8,false,true)}</g>`};
+window.poster=()=>{$('poster').style.display='block';$('ptitle').textContent=L.poster;$('picon').textContent=L.scenes[0].icon||'🚀';
+  $('pt').innerHTML=`<g transform="translate(${wide?'1520 560) scale(1.7)':'640 1370) scale(1.7)'}">${teacher(L.teacher==='woman',.8,false,true)}</g>`};
 </script>

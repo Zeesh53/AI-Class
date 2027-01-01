@@ -1,4 +1,4 @@
-"""Turns a lesson JSON into a 1080x1920 video and poster. Free tools only."""
+"""Turns a lesson JSON into a video and poster (vertical Short or wide weekly). Free tools only."""
 import json, os, subprocess, sys, tempfile
 from pathlib import Path
 import numpy as np, soundfile as sf
@@ -23,21 +23,33 @@ def voice(lesson, speed):
         s["end"] = t
     return np.concatenate(parts), sr
 
-def build(lesson, out_mp4, out_jpg):
+def effects(audio, sr, scenes):
+    """Soft whoosh-like chirp at each scene change, made in code so there is nothing to license."""
+    out = audio.copy()
+    n = int(sr * 0.22)
+    x = np.linspace(0, 0.22, n)
+    chirp = (0.06 * np.sin(2 * np.pi * (300 * x + 1800 * x * x)) * np.sin(np.pi * x / 0.22)).astype(out.dtype)
+    for s in scenes:
+        i = int(s["start"] * sr)
+        m = min(n, len(out) - i)
+        out[i:i + m] += chirp[:m]
+    return np.clip(out, -1, 1)
+
+def build(lesson, out_mp4, out_jpg, limit=120, wide=False):
     audio, sr = voice(lesson, 1.1)
     secs = len(audio) / sr
-    if secs > 120:  # keep the video within two minutes
-        audio, sr = voice(lesson, min(1.4, 1.1 * secs / 118))
+    if secs > limit:
+        audio, sr = voice(lesson, min(1.4, 1.1 * secs / (limit - 1.5)))
         secs = len(audio) / sr
     frames, hop = int(secs * FPS), sr // FPS
     loud = [float(np.abs(audio[i*hop:(i+1)*hop]).mean()) if i*hop < len(audio) else 0 for i in range(frames)]
     peak = max(loud) or 1
     with tempfile.TemporaryDirectory() as tmp, sync_playwright() as p:
         wav, part = f"{tmp}/a.wav", f"{tmp}/v.mp4"
-        sf.write(wav, audio, sr)
-        page = p.chromium.launch().new_page(viewport={"width": 1080, "height": 1920})
+        sf.write(wav, effects(audio, sr, lesson["scenes"]), sr)
+        page = p.chromium.launch().new_page(viewport={"width": 1920, "height": 1080} if wide else {"width": 1080, "height": 1920})
         page.goto((HERE / "scene.html").as_uri())
-        page.evaluate("l => load(l)", lesson)
+        page.evaluate("([l, w]) => load(l, w)", [lesson, wide])
         page.evaluate("poster()")
         page.screenshot(path=str(out_jpg), type="jpeg", quality=92)
         ff = subprocess.Popen(["ffmpeg", "-y", "-loglevel", "error", "-f", "image2pipe", "-framerate", str(FPS),

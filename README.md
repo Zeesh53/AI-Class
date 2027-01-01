@@ -1,6 +1,6 @@
 # FutureByte: free setup (no card needed)
 
-Two 2-minute Hinglish classroom Shorts a day, about 8 AM and 8 PM IST. Use a laptop for setup.
+Two Hinglish classroom Shorts a day (one 60-second, one 2-minute), about 8 AM and 8 PM IST, plus a wide weekly video on Sunday evening once there are at least four videos that week. Use a laptop for setup.
 
 ## 1. Put the code on GitHub
 1. Create a free account at github.com, then **New repository**, name it `ai-class`, choose **Public**.
@@ -33,6 +33,12 @@ Open the app, watch the video, open **Script and sources**, check the facts, tic
 ## Learning agent
 Tap **Good style** or **Improve**, then **Submit** the GitHub page that opens. Later videos favour the
 opening styles you liked. It does not read YouTube statistics yet; we add that once your channel exists.
+
+## Your 60-second against 2-minute test
+After your channel has about 10 of each, compare **average percentage viewed** in YouTube Studio.
+
+## Pinned comment
+Open **Pinned comment** in the app, add your own opinion, copy it, post it on your video and pin it.
 
 ## Good to know
 - The repository and the app link are public. Never put a key in a file, only in Secrets.

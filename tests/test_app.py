@@ -9,7 +9,7 @@ shutil.copytree(ROOT / "web", site, dirs_exist_ok=True)
 (site / "videos").mkdir()
 (site / "videos" / "t1.mp4").write_bytes(b"demo")
 (site / "videos.json").write_text(json.dumps([{"id": "t1", "title": "<img src=x onerror=alert(1)>", "description": "d",
-    "sources": ["https://example.com/a", "javascript:alert(1)"], "script": ["line"]}]))
+    "sources": ["https://example.com/a", "javascript:alert(1)"], "script": ["line"], "kind": "weekly", "pinned": "my comment", "seconds": 240}]))
 class Quiet(http.server.SimpleHTTPRequestHandler):
     def log_message(self, *a): pass
 server = http.server.ThreadingHTTPServer(("127.0.0.1", 0), functools.partial(Quiet, directory=str(site)))
@@ -25,6 +25,8 @@ with sync_playwright() as p:
         expect(page.locator("article")).to_have_count(1)
         assert page.locator("article img").count() == 0, "titles must be shown as plain text"
         assert page.locator("article a[href^='javascript']").count() == 0
+        expect(page.locator("article small")).to_contain_text("Weekly")
+        expect(page.locator("article textarea")).to_have_value("my comment")
         button = page.get_by_role("button", name="Download video")
         expect(button).to_be_disabled()
         page.get_by_role("checkbox").check()
