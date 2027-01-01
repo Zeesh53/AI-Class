@@ -28,7 +28,7 @@ API = "https://generativelanguage.googleapis.com/v1beta/"
 def http_json(url, data=None, headers=None):
     req = urllib.request.Request(url, data=json.dumps(data).encode() if data else None,
                                  headers={"Content-Type": "application/json", **(headers or {})})
-    with urllib.request.urlopen(req, timeout=120) as r:
+    with urllib.request.urlopen(req, timeout=300) as r:
         return json.load(r)
 
 def news(feeds=FEEDS, hours=12):
@@ -45,13 +45,19 @@ def news(feeds=FEEDS, hours=12):
     return sorted(items, key=lambda i: -i["time"])[:60]
 
 def models(key):
+    """Text-writing models only, quickest first."""
     if os.getenv("GEMINI_MODEL"):
         return [os.environ["GEMINI_MODEL"]]
-    found = http_json(API + "models?pageSize=200", headers={"x-goog-api-key": key})["models"]
-    flash = sorted((m["name"].split("/")[-1] for m in found
-                    if "generateContent" in m.get("supportedGenerationMethods", []) and re.search("flash|hydrogen|helium", m["name"])
-                    and not re.search("image|tts|audio|live|embed", m["name"])), reverse=True)
-    return ["gemini-flash-latest", "gemini-flash-lite-latest"] + flash
+    names = ["gemini-flash-lite-latest", "gemini-flash-latest"]
+    try:
+        found = http_json(API + "models?pageSize=200", headers={"x-goog-api-key": key})["models"]
+        names += sorted((m["name"].split("/")[-1] for m in found
+                         if "generateContent" in m.get("supportedGenerationMethods", [])
+                         and re.search(r"^gemini-.*(flash|hydrogen|helium)", m["name"].split("/")[-1])
+                         and not re.search("omni|image|tts|audio|live|embed|robotics", m["name"])), reverse=True)
+    except Exception as e:
+        print("could not list models:", e)
+    return list(dict.fromkeys(names))
 
 # kind: (scenes asked, characters asked, allowed scene count, allowed characters, longest seconds)
 KINDS = {"short": ("8 to 10", "500 to 650", (7, 12), (420, 1000), 60),
@@ -60,17 +66,16 @@ KINDS = {"short": ("8 to 10", "500 to 650", (7, 12), (420, 1000), 60),
 BACKGROUNDS = ["classroom", "city", "lab", "space", "stage"]
 
 def check(lesson, items, kind="long"):
-    _, _, scenes, chars, _ = KINDS[kind]
-    ids = lesson["source_ids"]
-    assert ids and all(isinstance(i, int) and 0 <= i < len(items) for i in ids), "bad sources"
-    assert scenes[0] <= len(lesson["scenes"]) <= scenes[1], "bad scene count"
+    _, _, scenes, _, _ = KINDS[kind]
+    ids = lesson["source_ids"] = [int(i) for i in lesson["source_ids"]]
+    assert ids and all(0 <= i < len(items) for i in ids), "bad sources"
+    assert scenes[0] // 2 <= len(lesson["scenes"]) <= scenes[1] * 2, "bad scene count"
     for s in lesson["scenes"]:
         assert s["who"] in ("teacher", "student") and s["say"] and s["caption"] and s["heading"]
         s["lines"] = [str(x)[:45] for x in s.get("lines", [])][:2]
         s["bg"] = s.get("bg") if s.get("bg") in BACKGROUNDS else "classroom"
         s["icon"] = str(s.get("icon") or "")[:3]
         s["big"] = str(s.get("big") or "")[:8]
-    assert chars[0] <= sum(len(s["say"]) for s in lesson["scenes"]) <= chars[1], "wrong length"
     lesson["pinned_comment"] = str(lesson.get("pinned_comment") or "")[:300]
 
 def write_lesson(items, style, used, teacher="man", ai_count=None, kind="long"):
@@ -107,19 +112,36 @@ Change "bg" every few scenes to match the story. Write {chars} characters of "sa
 NEWS:
 {listing}"""
     body = {"contents": [{"parts": [{"text": prompt}]}], "generationConfig": {"responseMimeType": "application/json"}}
-    error = None
-    for model in models(key)[:5]:
-        try:
-            r = http_json(f"{API}models/{model}:generateContent", body, {"x-goog-api-key": key})
-            lesson = json.loads(r["candidates"][0]["content"]["parts"][0]["text"])
-            check(lesson, items, kind)
-            used_items = [items[i] for i in lesson.pop("source_ids")]
-            lesson["sources"] = list(dict.fromkeys(u for i in used_items for u in i.get("links", [i["link"]])))
-            return lesson
-        except Exception as e:  # try the next free model
-            error = e
-            print("model failed:", model, e)
-    raise RuntimeError(f"No free model worked: {error}")
+    low, high = KINDS[kind][3]
+    error, spare = None, None  # spare: a good lesson that is only the wrong length
+
+    def finish(lesson):
+        used_items = [items[i] for i in lesson.pop("source_ids")]
+        lesson["sources"] = list(dict.fromkeys(u for i in used_items for u in i.get("links", [i["link"]])))
+        return lesson
+
+    for model in models(key)[:6]:
+        request = prompt
+        for attempt in range(2):
+            try:
+                body["contents"] = [{"parts": [{"text": request}]}]
+                r = http_json(f"{API}models/{model}:generateContent", body, {"x-goog-api-key": key})
+                lesson = json.loads(r["candidates"][0]["content"]["parts"][0]["text"])
+                check(lesson, items, kind)
+            except Exception as e:  # try the next free model
+                error = e
+                print("model failed:", model, e)
+                break
+            size = sum(len(s["say"]) for s in lesson["scenes"])
+            if low <= size <= high:
+                return finish(lesson)
+            print("wrong length:", model, size, "characters, wanted", low, "to", high)
+            if low // 2 <= size <= high * 1.4:
+                spare = lesson
+            request = prompt + f"\nYour last answer had {size} characters of say text. It MUST be {chars}."
+    if spare:  # a slightly short or long video beats no video
+        return finish(spare)
+    raise RuntimeError(f"No free model worked: {error or 'lesson length was far off'}")
 
 def length_for(now):
     """One 60-second and one 2-minute video a day; the morning and evening slots swap daily, for a fair test."""
