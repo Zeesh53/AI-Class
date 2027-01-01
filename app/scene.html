@@ -77,8 +77,14 @@ window.draw=(t,mouth)=>{
   $('big').textContent=s.big||'';$('big').style.display=s.big?'':'none';$('big').style.transform=`scale(${Math.min(1,.4+p*1.5)})`;
   $('icon').textContent=s.icon||'';$('icon').style.transform=`translateY(${Math.sin(t*3)*18}px) scale(${pop}) rotate(${Math.sin(t*2)*6}deg)`;
   $('lines').replaceChildren(...s.lines.map((x,i)=>{const d=document.createElement('div');d.className='ln';d.textContent=x;d.style.opacity=Math.max(0,Math.min(1,(p-.5-i*1.1)*3));return d}));
-  const w=s.caption.split(' '),chunks=[];for(let i=0;i<w.length;i+=5)chunks.push(w.slice(i,i+5).join(' '));
-  $('cap').textContent=chunks[Math.min(chunks.length-1,Math.floor(p/s.speech*chunks.length))];
+  // Captions break at sentence ends first, then every few words, and stay up in proportion to their length.
+  const chunks=[];
+  for(const part of s.caption.match(/.+?(?:[.?!]+(?=\s|$)|$)/g)||[s.caption]){
+    const w=part.trim().split(/\s+/);let i=0;
+    while(i<w.length){const n=w.length-i<=7?w.length-i:5;chunks.push(w.slice(i,i+n).join(' '));i+=n}
+  }
+  let seen=0;const at=Math.min(1,p/s.speech)*chunks.join('').length;
+  $('cap').textContent=chunks.find(c=>(seen+=c.length)>=at)||chunks[chunks.length-1];
 };
 window.poster=()=>{$('poster').style.display='block';$('ptitle').textContent=L.poster;$('picon').textContent=L.scenes[0].icon||'🚀';
   $('pt').innerHTML=`<g transform="translate(${wide?'1520 560) scale(1.7)':'640 1370) scale(1.7)'}">${teacher(L.teacher==='woman',.8,false,true)}</g>`};

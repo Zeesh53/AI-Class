@@ -49,13 +49,13 @@ def models(key):
         return [os.environ["GEMINI_MODEL"]]
     found = http_json(API + "models?pageSize=200", headers={"x-goog-api-key": key})["models"]
     flash = sorted((m["name"].split("/")[-1] for m in found
-                    if "generateContent" in m.get("supportedGenerationMethods", []) and "flash" in m["name"]
+                    if "generateContent" in m.get("supportedGenerationMethods", []) and re.search("flash|hydrogen|helium", m["name"])
                     and not re.search("image|tts|audio|live|embed", m["name"])), reverse=True)
     return ["gemini-flash-latest", "gemini-flash-lite-latest"] + flash
 
 # kind: (scenes asked, characters asked, allowed scene count, allowed characters, longest seconds)
-KINDS = {"short": ("8 to 10", "600 to 750", (7, 12), (420, 1000), 60),
-         "long": ("15 to 18", "1500 to 1800", (12, 20), (1200, 2200), 120),
+KINDS = {"short": ("8 to 10", "500 to 650", (7, 12), (420, 1000), 60),
+         "long": ("15 to 18", "1300 to 1550", (12, 20), (1200, 2200), 120),
          "weekly": ("28 to 34", "2800 to 3400", (22, 40), (2200, 4300), 300)}
 BACKGROUNDS = ["classroom", "city", "lab", "space", "stage"]
 
@@ -90,7 +90,8 @@ Structure: hook, what happened, explain hard words, why it matters, one quiz que
 what is still unknown, quick recap."""
     prompt = f"""You write a fun, high-energy classroom video of about {seconds} seconds for the channel FutureByte
 (small updates about the big picture of technology), for Indians aged 12 to 65: a witty {teacher} teacher and one
-curious student. Use simple, clean Hinglish, explain hard words, and use Hindi verb forms that match a {teacher} teacher.
+curious student. Write the way people really talk: short sentences of under 12 words, each ending with a full stop (। in "say"),
+question mark or exclamation, commas where one would breathe, and natural reactions like अच्छा, देखो, arre. Use simple, clean Hinglish, explain hard words, and use Hindi verb forms that match a {teacher} teacher.
 {task}
 The first line must grab attention within 2 seconds. Do not pad or repeat.
 Use ONLY facts in the news list. Say "claim" for company claims. No health, money or legal advice, no insults,
@@ -170,7 +171,7 @@ def publish(build, videos, lesson, vid, kind, style, sample=False):
     wide = kind == "weekly"
     secs = build(lesson, SITE / "videos" / f"{vid}.mp4", SITE / "videos" / f"{vid}.jpg", limit=KINDS[kind][4], wide=wide)
     videos.insert(0, {"id": vid, "kind": kind, "seconds": round(secs), "sample": sample, "style": style,
-                      "teacher": lesson.get("teacher", "man"), "title": lesson["title"], "description": lesson["description"],
+                      "teacher": lesson.get("teacher", "man"), "voice": lesson.get("voice"), "title": lesson["title"], "description": lesson["description"],
                       "pinned": lesson.get("pinned_comment", ""), "sources": lesson["sources"],
                       "script": [s["caption"] for s in lesson["scenes"]]})
 

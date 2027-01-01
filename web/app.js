@@ -22,7 +22,7 @@ function card(v){
   const vote=(w,label)=>repo?el('a',{className:'b',textContent:label,target:'_blank',href:`https://github.com/${repo}/issues/new?title=${encodeURIComponent(`feedback ${v.id} ${w}`)}&body=ok`}):'';
   const pin=el('textarea',{value:v.pinned||''});
   const kind=v.kind==='weekly'?'📅 Weekly video (wide)':v.kind==='short'?'⚡ 60-second Short':'🎬 2-minute Short';
-  return el('article',{},el('small',{textContent:kind+(v.seconds?` • ${v.seconds}s`:'')}),el('h3',{textContent:v.title}),
+  return el('article',{},el('small',{textContent:kind+(v.seconds?` • ${v.seconds}s`:'')+(v.voice?` • ${v.voice} voice`:'')}),el('h3',{textContent:v.title}),
     el('video',{src:file,poster:`videos/${v.id}.jpg`,controls:true,playsInline:true,preload:'none'}),
     el('details',{},el('summary',{textContent:'Script and sources (check before uploading)'}),
       el('ul',{},...v.script.map(s=>el('li',{textContent:s}))),
