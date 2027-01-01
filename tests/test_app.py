@@ -32,7 +32,7 @@ with sync_playwright() as p:
         if device == "Pixel 7":
             with page.expect_download() as download:
                 button.click()
-            assert download.value.suggested_filename == "ai-class-t1.mp4"
+            assert download.value.suggested_filename == "futurebyte-t1.mp4"
         assert page.evaluate("document.documentElement.scrollWidth <= innerWidth"), "sideways scroll"
         print("PASS", device)
         context.close()

@@ -7,14 +7,15 @@ from playwright.sync_api import sync_playwright
 
 HERE = Path(__file__).parent
 MODELS = Path(os.getenv("MODEL_DIR", HERE.parent / "models"))
-VOICES = {"teacher": "hm_omega", "student": "hf_alpha"}
+VOICES = {"man": {"teacher": "hm_omega", "student": "hf_beta"},
+          "woman": {"teacher": "hf_alpha", "student": "hm_psi"}}
 FPS, GAP = 30, 0.25
 
 def voice(lesson, speed):
     tts = Kokoro(str(MODELS / "kokoro-v1.0.onnx"), str(MODELS / "voices-v1.0.bin"))
     parts, t = [], 0.0
     for s in lesson["scenes"]:
-        a, sr = tts.create(s["say"], voice=VOICES[s["who"]], speed=speed, lang="hi")
+        a, sr = tts.create(s["say"], voice=VOICES[lesson.get("teacher", "man")][s["who"]], speed=speed, lang="hi")
         s["start"], s["speech"] = t, len(a) / sr
         a = np.concatenate([a, np.zeros(int(sr * GAP), dtype=a.dtype)])
         parts.append(a)
@@ -23,10 +24,10 @@ def voice(lesson, speed):
     return np.concatenate(parts), sr
 
 def build(lesson, out_mp4, out_jpg):
-    audio, sr = voice(lesson, 1.05)
+    audio, sr = voice(lesson, 1.1)
     secs = len(audio) / sr
-    if secs > 60:  # keep the video within one minute
-        audio, sr = voice(lesson, min(1.4, 1.05 * secs / 59))
+    if secs > 120:  # keep the video within two minutes
+        audio, sr = voice(lesson, min(1.4, 1.1 * secs / 118))
         secs = len(audio) / sr
     frames, hop = int(secs * FPS), sr // FPS
     loud = [float(np.abs(audio[i*hop:(i+1)*hop]).mean()) if i*hop < len(audio) else 0 for i in range(frames)]

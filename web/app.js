@@ -10,7 +10,7 @@ function card(v){
   const save=el('button',{textContent:'⬇ Download video',disabled:true});
   ok.onchange=()=>save.disabled=!ok.checked;
   save.onclick=async()=>{
-    const name=`ai-class-${v.id}.mp4`;
+    const name=`futurebyte-${v.id}.mp4`;
     if(/iPhone|iPad/.test(navigator.userAgent)&&navigator.canShare){
       save.textContent='Preparing…';
       const f=new File([await (await fetch(file)).blob()],name,{type:'video/mp4'});

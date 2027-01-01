@@ -1,6 +1,6 @@
-# AI Ki Class: free setup (no card needed)
+# FutureByte: free setup (no card needed)
 
-Two Hinglish classroom Shorts a day, about 8 AM and 8 PM IST. Use a laptop for setup.
+Two 2-minute Hinglish classroom Shorts a day, about 8 AM and 8 PM IST. Use a laptop for setup.
 
 ## 1. Put the code on GitHub
 1. Create a free account at github.com, then **New repository**, name it `ai-class`, choose **Public**.
