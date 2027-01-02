@@ -36,4 +36,20 @@ week = [{"id": f"2027010{d}-0700", "title": "t", "script": ["s"], "sources": ["h
 assert len(main.weekly_items(week, sunday)) == 4
 assert not main.weekly_items(week, sunday - timedelta(days=1))
 assert not main.weekly_items([{**week[0], "id": "20270110-1800", "kind": "weekly"}] + week, sunday)
+# a short first answer is retried; if it stays short it is still used
+calls = []
+def reply(lesson):
+    return {"candidates": [{"content": {"parts": [{"text": json.dumps(lesson)}]}}]}
+def twice(url, data=None, headers=None):
+    calls.append(1)
+    trimmed = {**fake, "scenes": [{**x, "say": x["say"][:60]} for x in fake["scenes"]]}
+    return reply(trimmed)
+main.http_json = twice
+assert main.write_lesson(items, "question", [])["sources"] and len(calls) == 2
+listed = {"models": [{"name": "models/" + n, "supportedGenerationMethods": ["generateContent"]}
+                     for n in ("gemini-omni-1.2-flash", "gemini-4-hydrogen", "gemini-3.8-flash-tts")]}
+import importlib
+real = importlib.reload(main)
+real.http_json = lambda *a, **k: listed
+assert real.models("k") == ["gemini-flash-lite-latest", "gemini-flash-latest", "gemini-4-hydrogen"]
 print("PASS pipeline")

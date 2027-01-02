@@ -19,7 +19,8 @@
    ],
    "bg": "classroom",
    "icon": "🚨",
-   "big": ""
+   "big": "",
+   "mood": "excited"
   },
   {
    "who": "student",
@@ -29,7 +30,8 @@
    "lines": [],
    "bg": "lab",
    "icon": "🤔",
-   "big": ""
+   "big": "",
+   "mood": "curious"
   },
   {
    "who": "teacher",
@@ -42,7 +44,8 @@
    ],
    "bg": "lab",
    "icon": "🤖",
-   "big": ""
+   "big": "",
+   "mood": "thinking"
   },
   {
    "who": "student",
@@ -52,7 +55,8 @@
    "lines": [],
    "bg": "classroom",
    "icon": "🙋",
-   "big": ""
+   "big": "",
+   "mood": "curious"
   },
   {
    "who": "teacher",
@@ -65,7 +69,8 @@
    ],
    "bg": "lab",
    "icon": "🧪",
-   "big": ""
+   "big": "",
+   "mood": "thinking"
   },
   {
    "who": "teacher",
@@ -78,7 +83,8 @@
    ],
    "bg": "city",
    "icon": "🎟️",
-   "big": "$200"
+   "big": "$200",
+   "mood": "serious"
   },
   {
    "who": "student",
@@ -88,7 +94,8 @@
    "lines": [],
    "bg": "city",
    "icon": "💸",
-   "big": ""
+   "big": "",
+   "mood": "surprised"
   },
   {
    "who": "teacher",
@@ -101,7 +108,8 @@
    ],
    "bg": "city",
    "icon": "📨",
-   "big": "FREE"
+   "big": "FREE",
+   "mood": "happy"
   },
   {
    "who": "teacher",
@@ -114,7 +122,8 @@
    ],
    "bg": "space",
    "icon": "⚡",
-   "big": "60%"
+   "big": "60%",
+   "mood": "serious"
   },
   {
    "who": "student",
@@ -124,7 +133,8 @@
    "lines": [],
    "bg": "space",
    "icon": "🔍",
-   "big": ""
+   "big": "",
+   "mood": "curious"
   },
   {
    "who": "teacher",
@@ -137,7 +147,8 @@
    ],
    "bg": "space",
    "icon": "🎛️",
-   "big": "1.8T"
+   "big": "1.8T",
+   "mood": "thinking"
   },
   {
    "who": "teacher",
@@ -149,7 +160,8 @@
    ],
    "bg": "stage",
    "icon": "⏱️",
-   "big": "3-2-1"
+   "big": "3-2-1",
+   "mood": "excited"
   },
   {
    "who": "student",
@@ -159,7 +171,8 @@
    "lines": [],
    "bg": "stage",
    "icon": "✅",
-   "big": "NA"
+   "big": "NA",
+   "mood": "happy"
   },
   {
    "who": "teacher",
@@ -171,7 +184,8 @@
    ],
    "bg": "stage",
    "icon": "📚",
-   "big": ""
+   "big": "",
+   "mood": "happy"
   },
   {
    "who": "student",
@@ -181,7 +195,8 @@
    "lines": [],
    "bg": "city",
    "icon": "📅",
-   "big": "?"
+   "big": "?",
+   "mood": "curious"
   },
   {
    "who": "teacher",
@@ -194,7 +209,8 @@
    ],
    "bg": "classroom",
    "icon": "🔒",
-   "big": ""
+   "big": "",
+   "mood": "serious"
   },
   {
    "who": "teacher",
@@ -207,7 +223,8 @@
    ],
    "bg": "stage",
    "icon": "🔁",
-   "big": ""
+   "big": "",
+   "mood": "happy"
   },
   {
    "who": "teacher",
@@ -220,7 +237,8 @@
    ],
    "bg": "classroom",
    "icon": "📝",
-   "big": ""
+   "big": "",
+   "mood": "excited"
   }
  ],
  "pinned_comment": "Aap AI se sabse pehle kya karwana chahoge? Neeche likho 👇"

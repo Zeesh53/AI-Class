@@ -40,6 +40,10 @@ After your channel has about 10 of each, compare **average percentage viewed** i
 ## Pinned comment
 Open **Pinned comment** in the app, add your own opinion, copy it, post it on your video and pin it.
 
+## Emotions and voice
+Teachers show a mood for each line (face, emoji and voice). To change the speaking rate, edit `TEMPO` in `app/video.py`
+(1.12 now; 1.0 is slower).
+
 ## Good to know
 - The repository and the app link are public. Never put a key in a file, only in Secrets.
 - Free limits can change. Google may use free-tier prompts to improve its products (we send only public news).

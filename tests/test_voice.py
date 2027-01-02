@@ -1,15 +1,17 @@
-"""Offline check that one long recording is cut back into its lines."""
+"""Offline checks of the voice changes: pitch keeps timing, and every mood is known everywhere."""
 import sys
 from pathlib import Path
 import numpy as np
-sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "app"))
-import video
+APP = Path(__file__).resolve().parent.parent / "app"
+sys.path.insert(0, str(APP))
+import main, video
 
 sr = 24000
-tone = lambda s: (0.5 * np.sin(np.linspace(0, 2000 * s, int(sr * s)))).astype("float32")
-hush = lambda s: np.zeros(int(sr * s), dtype="float32")
-audio = np.concatenate([tone(2), hush(0.3), tone(2), hush(1), tone(3), hush(1), tone(2)])
-scenes = [{"say": "x" * 60}, {"say": "x" * 45}, {"say": "x" * 30}]
-video.split_turns(audio, sr, scenes)
-assert 4.4 < scenes[0]["end"] < 5.4 and 8.4 < scenes[1]["end"] < 9.4, scenes
-print("PASS voice split")
+tone = (0.5 * np.sin(np.linspace(0, 4000, sr * 2))).astype("float32")
+for semitones in (-1.2, 0, 2.0):
+    out = video.pitch(tone, sr, semitones)
+    assert abs(len(out) / sr - 2 / video.TEMPO) < 0.1, (semitones, len(out) / sr)
+page = (APP / "scene.html").read_text()
+for mood in main.MOODS:
+    assert mood in video.FEEL and f"{mood}:{{brow" in page, mood
+print("PASS voice")

@@ -60,10 +60,11 @@ def models(key):
     return list(dict.fromkeys(names))
 
 # kind: (scenes asked, characters asked, allowed scene count, allowed characters, longest seconds)
-KINDS = {"short": ("8 to 10", "500 to 650", (7, 12), (420, 1000), 60),
-         "long": ("15 to 18", "1300 to 1550", (12, 20), (1200, 2200), 120),
+KINDS = {"short": ("9 to 11", "700 to 800", (7, 12), (580, 900), 60),
+         "long": ("16 to 19", "1400 to 1600", (12, 20), (1250, 1750), 120),
          "weekly": ("28 to 34", "2800 to 3400", (22, 40), (2200, 4300), 300)}
 BACKGROUNDS = ["classroom", "city", "lab", "space", "stage"]
+MOODS = ["happy", "excited", "curious", "surprised", "worried", "thinking", "serious"]
 
 def check(lesson, items, kind="long"):
     _, _, scenes, _, _ = KINDS[kind]
@@ -76,6 +77,8 @@ def check(lesson, items, kind="long"):
         s["bg"] = s.get("bg") if s.get("bg") in BACKGROUNDS else "classroom"
         s["icon"] = str(s.get("icon") or "")[:3]
         s["big"] = str(s.get("big") or "")[:8]
+        if s.get("mood") not in MOODS:
+            s["mood"] = "curious" if s["who"] == "student" else "excited" if s["say"].endswith("!") else "happy"
     lesson["pinned_comment"] = str(lesson.get("pinned_comment") or "")[:300]
 
 def write_lesson(items, style, used, teacher="man", ai_count=None, kind="long"):
@@ -107,7 +110,8 @@ Return JSON: {{"poster": "max 7 words, Roman Hinglish", "title": "YouTube title,
 "source_ids": [numbers of items used],
 "scenes": [{scene_count} of {{"who": "teacher" or "student", "say": "Hindi in Devanagari, English words also in Devanagari",
 "caption": "the same words in Roman Hinglish", "heading": "max 20 chars", "lines": ["up to 2 board lines, max 35 chars"],
-"bg": one of {BACKGROUNDS}, "icon": "one emoji that pictures this line", "big": "a key number or word from the news, max 8 chars, or empty"}}]}}
+"mood": one of {MOODS} matching the feeling of the line, "bg": one of {BACKGROUNDS}, "icon": "one emoji that pictures this line", "big": "a key number or word from the news, max 8 chars, or empty"}}]}}
+Vary "mood" so the class feels alive: excited hook, curious or surprised student, serious or worried for risks.
 Change "bg" every few scenes to match the story. Write {chars} characters of "say" text in total.
 NEWS:
 {listing}"""
